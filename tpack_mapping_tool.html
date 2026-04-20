@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TPACKマッピング活動</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:#f8f7f4;color:#2c2c2a;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:20px;font-weight:500;text-align:center;margin-bottom:4px}
+.sub{text-align:center;font-size:13px;color:#5f5e5a;margin-bottom:16px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px 14px;background:#fff;border:0.5px solid #d3d1c7;border-radius:10px}
+.toolbar label{font-size:13px;color:#5f5e5a;white-space:nowrap}
+.toolbar select{padding:4px 8px;border:0.5px solid #b4b2a9;border-radius:6px;font-size:14px;background:#fff}
+.btn{padding:6px 14px;border:0.5px solid #b4b2a9;border-radius:6px;background:#fff;font-size:13px;cursor:pointer;transition:background 0.15s}
+.btn:hover{background:#f1efe8}
+.btn:active{transform:scale(0.98)}
+.btn-primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn-primary:hover{background:#0C447C}
+.btn-teacher{background:#3C3489;color:#fff;border-color:#3C3489}
+.btn-teacher:hover{background:#26215C}
+.spacer{flex:1}
+.diagram-wrap{position:relative;width:100%;aspect-ratio:600/470;margin-bottom:16px;background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;overflow:hidden}
+.diagram-wrap svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.region-btn{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;z-index:2;border-radius:8px;padding:4px 8px;min-width:48px;text-align:center;border:2px solid transparent}
+.region-btn:hover{transform:scale(1.05)}
+.region-btn.active{border-color:#2c2c2a;box-shadow:0 0 0 2px rgba(44,44,42,0.15)}
+.region-label{font-size:14px;font-weight:500;line-height:1.2}
+.region-name{font-size:10px;line-height:1.2;opacity:0.8}
+.region-chips{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:2px;max-width:120px}
+.chip{font-size:10px;padding:1px 5px;border-radius:4px;font-weight:500;cursor:pointer;transition:opacity 0.15s;white-space:nowrap}
+.chip:hover{opacity:0.7}
+.section-title{font-size:14px;font-weight:500;margin-bottom:8px;color:#5f5e5a;display:flex;align-items:center;gap:6px}
+.section-title .count{font-size:12px;background:#f1efe8;padding:1px 8px;border-radius:10px}
+.card-pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.card{padding:6px 12px;border:1.5px solid #d3d1c7;border-radius:8px;font-size:13px;cursor:pointer;background:#fff;transition:all 0.15s;line-height:1.4;max-width:100%}
+.card:hover{border-color:#888780}
+.card.selected{border-color:#185FA5;background:#E6F1FB;color:#0C447C}
+.card .card-num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;font-size:11px;font-weight:500;margin-right:4px;flex-shrink:0}
+.card .assigned-badge{font-size:11px;margin-left:6px;padding:1px 6px;border-radius:4px;font-weight:500}
+.instructions{font-size:13px;color:#5f5e5a;background:#f1efe8;padding:10px 14px;border-radius:8px;margin-bottom:12px;line-height:1.6}
+.instructions strong{color:#2c2c2a}
+.notes-area{margin-bottom:16px}
+.notes-area textarea{width:100%;height:80px;padding:10px;border:0.5px solid #d3d1c7;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2c2c2a;color:#fff;padding:8px 20px;border-radius:8px;font-size:13px;opacity:0;transition:opacity 0.3s;pointer-events:none;z-index:100}
+.toast.show{opacity:1}
+.teacher-view{background:#fff;border:0.5px solid #d3d1c7;border-radius:12px;padding:16px;margin-top:16px}
+.teacher-view h2{font-size:16px;font-weight:500;margin-bottom:12px}
+.teacher-table{width:100%;border-collapse:collapse;font-size:12px}
+.teacher-table th,.teacher-table td{padding:6px 8px;border:0.5px solid #d3d1c7;text-align:center}
+.teacher-table th{background:#f1efe8;font-weight:500;font-size:11px}
+.teacher-table td{font-size:11px}
+.teacher-table .match{background:#EAF3DE;color:#3B6D11}
+.teacher-table .mismatch{background:#FCEBEB;color:#A32D2D}
+.help-text{font-size:12px;color:#888780;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>TPACKマッピング活動</h1>
+<p class="sub">カードをTPACKの各領域に分類してください</p>
+
+<div class="toolbar">
+<label>グループ:</label>
+<select id="groupSelect">
+<option value="1">1</option><option value="2">2</option><option value="3">3</option>
+<option value="4">4</option><option value="5">5</option><option value="6">6</option>
+<option value="7">7</option><option value="8">8</option><option value="9">9</option>
+<option value="10">10</option>
+</select>
+<button class="btn" onclick="saveData()">保存</button>
+<button class="btn" onclick="loadData()">読込</button>
+<button class="btn" onclick="resetAll()">リセット</button>
+<span class="spacer"></span>
+<button class="btn btn-teacher" onclick="toggleTeacher()">教員ビュー</button>
+</div>
+
+<div class="instructions" id="instructions">
+<strong>操作方法：</strong>下のカードをクリックして選択（青くなります）→ ベン図の領域をクリック → カードがその領域に配置されます。配置済みのカードをクリックすると未分類に戻ります。
+</div>
+
+<div class="diagram-wrap" id="diagramWrap">
+<svg viewBox="0 0 600 470" xmlns="http://www.w3.org/2000/svg">
+<circle cx="300" cy="260" r="225" fill="none" stroke="#d3d1c7" stroke-width="1" stroke-dasharray="6 4"/>
+<text x="300" y="42" text-anchor="middle" font-size="11" fill="#b4b2a9">Contexts</text>
+<circle cx="300" cy="175" r="135" fill="#85B7EB" opacity="0.2" stroke="#185FA5" stroke-width="1"/>
+<circle cx="210" cy="315" r="135" fill="#F0997B" opacity="0.2" stroke="#993C1D" stroke-width="1"/>
+<circle cx="390" cy="315" r="135" fill="#5DCAA5" opacity="0.2" stroke="#0F6E56" stroke-width="1"/>
+</svg>
+</div>
+
+<div class="section-title">未分類のカード <span class="count" id="unassignedCount">12</span></div>
+<div class="card-pool" id="cardPool"></div>
+
+<div class="notes-area">
+<div class="section-title">メモ（分類に迷った理由など）</div>
+<textarea id="notesField" placeholder="分類に迷ったカードとその理由を記録してください..."></textarea>
+</div>
+
+<div class="teacher-view" id="teacherView" style="display:none">
+<h2>教員ビュー：グループ間比較</h2>
+<p class="help-text" style="margin-bottom:12px">各グループの分類結果を一覧表示します。「想定領域」と一致する場合は緑、異なる場合は赤で表示されます。</p>
+<div id="teacherContent"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const REGIONS = [
+  {id:"TK",label:"TK",name:"技術的知識",color:"#185FA5",bg:"#E6F1FB",chipBg:"#B5D4F4",chipColor:"#042C53",x:50,y:10,w:12,h:10},
+  {id:"PK",label:"PK",name:"教育学的知識",color:"#993C1D",bg:"#FAECE7",chipBg:"#F5C4B3",chipColor:"#4A1B0C",x:10,y:72,w:14,h:10},
+  {id:"CK",label:"CK",name:"内容知識",color:"#0F6E56",bg:"#E1F5EE",chipBg:"#9FE1CB",chipColor:"#04342C",x:76,y:72,w:14,h:10},
+  {id:"TPK",label:"TPK",name:"技術的教育学的知識",color:"#534AB7",bg:"#EEEDFE",chipBg:"#CECBF6",chipColor:"#26215C",x:23,y:28,w:14,h:10},
+  {id:"TCK",label:"TCK",name:"技術的内容知識",color:"#0F6E56",bg:"#E1F5EE",chipBg:"#9FE1CB",chipColor:"#04342C",x:63,y:28,w:14,h:10},
+  {id:"PCK",label:"PCK",name:"教育的内容知識",color:"#854F0B",bg:"#FAEEDA",chipBg:"#FAC775",chipColor:"#412402",x:40,y:74,w:18,h:10},
+  {id:"TPACK",label:"TPACK",name:"統合的知識",color:"#993556",bg:"#FBEAF0",chipBg:"#F4C0D1",chipColor:"#4B1528",x:38,y:43,w:24,h:14}
+];
+
+const CARDS = [
+  {id:1,text:"PowerPointでスライドを作成する技術を持っている",expected:"TK"},
+  {id:2,text:"英語の関係代名詞の用法を正確に説明できる",expected:"CK"},
+  {id:3,text:"ペアワークとグループワークの使い分けがわかる",expected:"PK"},
+  {id:4,text:"Kahoot!で英単語クイズを作り、生徒の理解度をリアルタイムに把握する",expected:"TPACK"},
+  {id:5,text:"Google翻訳を使って英語の語彙の意味を調べる",expected:"TCK"},
+  {id:6,text:"Padletを使って生徒全員の意見を同時に可視化する",expected:"TPK"},
+  {id:7,text:"絵カードやレアリアを使って新出語彙を導入する",expected:"PCK"},
+  {id:8,text:"ChatGPTにロールプレイの相手をさせてスピーキング練習をする",expected:"TPACK"},
+  {id:9,text:"動画編集ソフトで英語プレゼン動画を作る方法を知っている",expected:"TK"},
+  {id:10,text:"ELSA Speakを使い、音素レベルのフィードバックで発音指導する",expected:"TPACK"},
+  {id:11,text:"生徒のライティングをGrammarlyに通して形成的フィードバックを提供する",expected:"TPACK"},
+  {id:12,text:"フォニックスの指導法を知っている",expected:"PCK"}
+];
+
+let assignments = {};
+let selectedCard = null;
+let selectedRegion = null;
+
+function init() {
+  const wrap = document.getElementById("diagramWrap");
+  REGIONS.forEach(r => {
+    const btn = document.createElement("div");
+    btn.className = "region-btn";
+    btn.id = "region-" + r.id;
+    btn.style.left = r.x + "%";
+    btn.style.top = r.y + "%";
+    btn.style.background = r.bg;
+    btn.innerHTML = `<span class="region-label" style="color:${r.color}">${r.label}</span><span class="region-name" style="color:${r.color}">${r.name}</span><div class="region-chips" id="chips-${r.id}"></div>`;
+    btn.onclick = () => onRegionClick(r.id);
+    wrap.appendChild(btn);
+  });
+  renderCards();
+}
+
+function renderCards() {
+  const pool = document.getElementById("cardPool");
+  pool.innerHTML = "";
+  const unassigned = CARDS.filter(c => !assignments[c.id]);
+  const assigned = CARDS.filter(c => assignments[c.id]);
+
+  unassigned.forEach(c => {
+    const el = document.createElement("div");
+    el.className = "card" + (selectedCard === c.id ? " selected" : "");
+    const region = REGIONS.find(r => r.id === c.expected);
+    el.innerHTML = `<span class="card-num" style="background:${selectedCard === c.id ? '#185FA5' : '#f1efe8'};color:${selectedCard === c.id ? '#fff' : '#5f5e5a'}">${c.id}</span>${c.text}`;
+    el.onclick = () => onCardClick(c.id);
+    pool.appendChild(el);
+  });
+
+  assigned.forEach(c => {
+    const r = REGIONS.find(r => r.id === assignments[c.id]);
+    const el = document.createElement("div");
+    el.className = "card";
+    el.style.borderColor = r.color;
+    el.style.background = r.bg;
+    el.innerHTML = `<span class="card-num" style="background:${r.chipBg};color:${r.chipColor}">${c.id}</span>${c.text}<span class="assigned-badge" style="background:${r.chipBg};color:${r.chipColor}">${r.label}</span>`;
+    el.onclick = () => unassignCard(c.id);
+    pool.appendChild(el);
+  });
+
+  document.getElementById("unassignedCount").textContent = unassigned.length;
+
+  REGIONS.forEach(r => {
+    const chipsEl = document.getElementById("chips-" + r.id);
+    if (!chipsEl) return;
+    const regionCards = CARDS.filter(c => assignments[c.id] === r.id);
+    chipsEl.innerHTML = regionCards.map(c =>
+      `<span class="chip" style="background:${r.chipBg};color:${r.chipColor}" onclick="event.stopPropagation();unassignCard(${c.id})" title="${c.text}">${c.id}</span>`
+    ).join("");
+  });
+
+  REGIONS.forEach(r => {
+    const btn = document.getElementById("region-" + r.id);
+    if (btn) btn.classList.toggle("active", selectedRegion === r.id);
+  });
+}
+
+function onCardClick(cardId) {
+  if (assignments[cardId]) {
+    unassignCard(cardId);
+    return;
+  }
+  if (selectedCard === cardId) {
+    selectedCard = null;
+    renderCards();
+    return;
+  }
+  selectedCard = cardId;
+  renderCards();
+  document.getElementById("instructions").innerHTML = `<strong>カード ${cardId} を選択中</strong> → ベン図の領域をクリックして配置してください。`;
+}
+
+function onRegionClick(regionId) {
+  if (selectedCard) {
+    assignments[selectedCard] = regionId;
+    const card = CARDS.find(c => c.id === selectedCard);
+    const region = REGIONS.find(r => r.id === regionId);
+    showToast(`カード ${selectedCard} → ${region.label}（${region.name}）`);
+    selectedCard = null;
+    document.getElementById("instructions").innerHTML = `<strong>操作方法：</strong>下のカードをクリックして選択（青くなります）→ ベン図の領域をクリック → カードがその領域に配置されます。配置済みのカードをクリックすると未分類に戻ります。`;
+    renderCards();
+  }
+}
+
+function unassignCard(cardId) {
+  delete assignments[cardId];
+  selectedCard = null;
+  renderCards();
+  showToast(`カード ${cardId} を未分類に戻しました`);
+}
+
+function resetAll() {
+  if (!confirm("すべてのカードの配置をリセットしますか？")) return;
+  assignments = {};
+  selectedCard = null;
+  document.getElementById("notesField").value = "";
+  renderCards();
+  showToast("リセットしました");
+}
+
+async function saveData() {
+  const group = document.getElementById("groupSelect").value;
+  const data = {
+    assignments: {...assignments},
+    notes: document.getElementById("notesField").value,
+    timestamp: new Date().toISOString()
+  };
+  try {
+    await window.storage.set("tpack-mapping:group-" + group, JSON.stringify(data), true);
+    showToast(`グループ ${group} のデータを保存しました`);
+  } catch(e) {
+    localStorage.setItem("tpack-group-" + group, JSON.stringify(data));
+    showToast(`グループ ${group} のデータを保存しました（ローカル）`);
+  }
+}
+
+async function loadData() {
+  const group = document.getElementById("groupSelect").value;
+  try {
+    let result;
+    try {
+      result = await window.storage.get("tpack-mapping:group-" + group, true);
+    } catch(e) {
+      const local = localStorage.getItem("tpack-group-" + group);
+      if (local) result = {value: local};
+    }
+    if (result && result.value) {
+      const data = JSON.parse(result.value);
+      assignments = data.assignments || {};
+      document.getElementById("notesField").value = data.notes || "";
+      selectedCard = null;
+      renderCards();
+      showToast(`グループ ${group} のデータを読み込みました`);
+    } else {
+      showToast("保存データが見つかりません");
+    }
+  } catch(e) {
+    showToast("読み込みに失敗しました");
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+async function toggleTeacher() {
+  const view = document.getElementById("teacherView");
+  if (view.style.display !== "none") {
+    view.style.display = "none";
+    return;
+  }
+  view.style.display = "block";
+  const content = document.getElementById("teacherContent");
+  content.innerHTML = "<p style='color:#888;font-size:13px'>読み込み中...</p>";
+
+  const allGroups = {};
+  for (let g = 1; g <= 10; g++) {
+    try {
+      let result;
+      try {
+        result = await window.storage.get("tpack-mapping:group-" + g, true);
+      } catch(e) {
+        const local = localStorage.getItem("tpack-group-" + g);
+        if (local) result = {value: local};
+      }
+      if (result && result.value) {
+        allGroups[g] = JSON.parse(result.value);
+      }
+    } catch(e) {}
+  }
+
+  const groupNums = Object.keys(allGroups).map(Number).sort((a,b) => a - b);
+  if (groupNums.length === 0) {
+    content.innerHTML = "<p style='color:#888;font-size:13px'>保存されたグループデータがありません。</p>";
+    return;
+  }
+
+  let html = '<table class="teacher-table"><thead><tr><th style="text-align:left;min-width:180px">カード</th><th>想定</th>';
+  groupNums.forEach(g => { html += `<th>G${g}</th>`; });
+  html += "</tr></thead><tbody>";
+
+  CARDS.forEach(c => {
+    html += `<tr><td style="text-align:left;font-size:11px">${c.id}. ${c.text.substring(0,20)}…</td>`;
+    html += `<td style="font-weight:500">${c.expected}</td>`;
+    groupNums.forEach(g => {
+      const a = allGroups[g].assignments[c.id] || "—";
+      const match = a === c.expected;
+      const cls = a === "—" ? "" : (match ? "match" : "mismatch");
+      html += `<td class="${cls}">${a}</td>`;
+    });
+    html += "</tr>";
+  });
+
+  html += "</tbody></table>";
+
+  let summaryHtml = '<div style="margin-top:16px"><h3 style="font-size:14px;font-weight:500;margin-bottom:8px">一致率</h3><div style="display:flex;gap:8px;flex-wrap:wrap">';
+  groupNums.forEach(g => {
+    const ga = allGroups[g].assignments;
+    let matchCount = 0;
+    let totalAssigned = 0;
+    CARDS.forEach(c => {
+      if (ga[c.id]) {
+        totalAssigned++;
+        if (ga[c.id] === c.expected) matchCount++;
+      }
+    });
+    const pct = totalAssigned > 0 ? Math.round(matchCount / totalAssigned * 100) : 0;
+    summaryHtml += `<div style="background:#f1efe8;padding:8px 16px;border-radius:8px;text-align:center"><div style="font-size:11px;color:#5f5e5a">グループ ${g}</div><div style="font-size:18px;font-weight:500">${pct}%</div><div style="font-size:10px;color:#888780">${matchCount}/${totalAssigned}</div></div>`;
+  });
+  summaryHtml += "</div></div>";
+
+  content.innerHTML = html + summaryHtml;
+  view.scrollIntoView({behavior:"smooth"});
+}
+
+init();
+</script>
+</body>
+</html>
